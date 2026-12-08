@@ -69,6 +69,11 @@ td.l{white-space:normal}
 .note{color:var(--mut);font-size:14px;max-width:80ch}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .btn{border-color:var(--line);color:var(--ink);background:var(--card)}
+.sc{display:inline-block;min-width:3.2em;text-align:center;padding:2px 8px;border-radius:6px;font-weight:800;color:#fff;background:#7b8a84}
+.sc.s3{background:#2f9e44}.sc.s2{background:#1f6fd1}.sc.s1{background:#c98a00}.sc.s0{background:#7b8a84}
+.why{display:block;color:var(--mut);font-size:13px;white-space:normal;line-height:1.35;margin-top:3px;max-width:34ch}
+.rng{color:var(--mut);font-size:13px}
+.road.s3{background:#2f9e44;color:#fff}.road.s2{background:#1f6fd1;color:#fff}.road.s1{background:#c98a00;color:#fff}
 #err{display:none;background:#c92a2a;color:#fff;padding:12px 16px;border-radius:8px;margin-bottom:20px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.ans{padding-bottom:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.ov .hm{display:none}.ov th,.ov td{padding:10px 8px}.ov .pill{font-size:13px;padding:2px 8px}#mods th{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
@@ -80,10 +85,10 @@ td.l{white-space:normal}
 <header class="band"><div class="wrap">
   <div class="regs" id="regs" role="group" aria-label="Bölge"></div>
   <h1 id="h1">Antalya yaylaları kar durumu</h1>
-  <p class="sub" id="sub">İlçe merkezi değil, yaylanın kendisi: her nokta kendi rakımında hesaplanır, 4 hava modeli karşılaştırılır.</p>
+  <p class="sub" id="sub">İlçe merkezi değil, yaylanın kendisi.</p>
   <div class="pts" id="pts" role="group" aria-label="Ölçüm noktası"></div>
   <div class="hero">
-    <div class="ans"><div class="big" id="big">Yükleniyor…</div><p id="ansp"></p><span class="road" id="road" hidden></span></div>
+    <div class="ans"><div class="big" id="big">Yükleniyor…</div><p id="ansp"></p><span class="road" id="road" hidden></span> <span class="road" id="road2" hidden></span></div>
     <div class="prof"><svg id="prof" aria-label="Bölge kesiti ve kar çizgisi"></svg></div>
   </div>
 </div></header>
@@ -92,28 +97,34 @@ td.l{white-space:normal}
   <div id="err"></div>
   <div class="stats" id="stats"></div>
 
-  <h2>Tüm bölgeler (orta nokta)</h2>
+  <h2>Tüm bölgeler: kar sürüşü için en iyi gün</h2>
   <div><table class="ov" id="ov"></table></div>
 
   <div class="top"><h2>Saatlik tahmin, 7 gün</h2><button class="btn" id="rf">Yenile</button></div>
   <div class="fig" id="fig"><svg id="ch"></svg><div class="tip" id="tip"></div></div>
   <div class="leg">
-    <span><i style="background:var(--ice)"></i>Kar (cm, modellerin ortancası)</span>
+    <span><i style="background:var(--ice)"></i>Kar (cm/saat, 7 modelin ortancası)</span>
     <span><i style="background:var(--ice);opacity:.25"></i>En yüksek model</span>
     <span><i style="background:#9aa9a2"></i>Yağmur (mm)</span>
     <span><i style="background:var(--warn);height:3px"></i>Sıcaklık</span>
-    <span><i style="background:var(--ice);opacity:.5;height:4px"></i>Kar ihtimali şeridi</span>
+    <span><i style="background:var(--ice);opacity:.5;height:4px"></i>Kar ihtimali (122 senaryo)</span>
+    <span><i style="background:var(--mut);height:3px"></i>Yerde kar (tahmini, sağ eksen)</span>
   </div>
 
-  <h2>Günlük özet ve yol durumu</h2>
+  <h2>Günlük gidiş puanı (gündüz 08–17)</h2>
   <div><table class="stack" id="days"></table></div>
 
-  <h2>Modeller ne diyor? (7 günlük toplam kar)</h2>
+  <h2>Modeller ne diyor? (önümüzdeki 7 gün toplam kar)</h2>
   <div class="scroll"><table id="mods"></table></div>
 
   <p class="note" id="upd"></p>
   <details class="note"><summary>Nasıl hesaplanıyor?</summary>
-  <p>Veri: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF IFS, DWD ICON, NOAA GFS, Météo-France). Sıcaklık her noktanın gerçek rakımına göre düzeltilir. Yağışın kar mı yağmur mu olduğu rakımdaki sıcaklığa (0,5 °C altı kar, 2,5 °C üstü yağmur, arası karla karışık) ve modelin donma seviyesine göre ayrılır. Kar kalınlığı sıcaklığa göre 1 mm suya 0,8–1,3 cm kar alınarak bulunur. Kar ihtimali, kaç modelin o saatte kar gösterdiğidir. Yol durumu bir tahmindir; yola çıkmadan Antalya Büyükşehir / Karayolları duyurularına da bakın.</p></details>
+  <p><b>Veri:</b> <a href="https://open-meteo.com">Open-Meteo</a> üzerinden 7 bağımsız model (ECMWF 9 km, DWD ICON, NOAA GFS, Météo-France, UK Met Office, Kanada GEM, Japonya JMA) ve ECMWF/GFS/ICON ensemble'ları (122 senaryo). API anahtarı gerekmez.</p>
+  <p><b>Kar/yağmur:</b> Sıcaklık her noktanın gerçek rakımına göre düzeltilir. Rakımdaki sıcaklık 0,5 °C altıysa kar, 2,5 °C üstüyse yağmur, arası karla karışık sayılır; donma seviyesi veren modellerde o da hesaba katılır. 1 mm yağış sıcaklığa göre 0,8–1,3 cm kar. Grafikteki kar çubukları modellerin ortancası, tablodaki günlük toplamlar ensemble ortancasıdır.</p>
+  <p><b>Kar ihtimali:</b> 122 ensemble senaryosundan kaçının kar gösterdiği (yüklenemezse 7 modelin oylaması). %10–%90 aralığı senaryoların alt ve üst ucu.</p>
+  <p><b>Yerde kar:</b> Son 7 günde yağan kar (en uçtaki model hariç modellerin ortalaması) biriktirilir; sıfır üstü her derece-saat için 0,17 cm erime, yağmur ve oturma kaybı düşülür. Ölçüm değil tahmindir; güneşli yamaçta daha az, gölgede ve rüzgâr birikintisinde daha fazla olur.</p>
+  <p><b>Gidiş puanı (0–10):</b> Kar sürüşü için. Gündüz (08–17) yerdeki kar en çok 5, gündüz kar yağışı en çok 4 puan, ikisi birlikteyse +1. Düşürenler: tipi yapacak rüzgâr (50+ km/s), sulu kar/yağmur, sis (görüş 200 m altı), yolu kapatacak kadar ağır kar (25+ cm yağış ya da 60+ cm yerde kar), −15 °C altı soğuk.</p>
+  <p>Bu bir tahmin aracıdır: yola çıkmadan Antalya Büyükşehir / Karayolları duyurularına bakın, mümkünse tek araçla gitmeyin. Acil durum: 112.</p></details>
 </div></main>
 
 <script>
@@ -131,23 +142,30 @@ const REGIONS=[
   {ad:'Köy',lat:36.691,lon:30.4345,el:1250},{ad:'Yayla',lat:36.691,lon:30.4445,el:1520},{ad:'Üst sırt',lat:36.701,lon:30.4545,el:1570}]},
  {id:'sogutcuma',ad:'Söğüt Cuması',tam:'Söğüt Cuması Yaylası',ilce:'Kumluca',pts:[
   {ad:'Alt yol',lat:36.68,lon:30.36,el:1220},{ad:'Yayla',lat:36.69,lon:30.37,el:1400},{ad:'Üst sırt',lat:36.69,lon:30.38,el:1590}]}];
-const MODELS=[['ecmwf_ifs025','ECMWF'],['icon_seamless','ICON (DWD)'],['gfs_seamless','GFS (NOAA)'],['meteofrance_seamless','Météo-France']];
-const VARS=['temperature_2m','precipitation','snowfall','freezing_level_height','snow_depth','wind_gusts_10m'];
+const MODELS=[['ecmwf_ifs','ECMWF 9 km'],['icon_seamless','ICON (DWD)'],['gfs_seamless','GFS (NOAA)'],['meteofrance_seamless','Météo-France'],
+ ['ukmo_seamless','UK Met Office'],['gem_seamless','GEM (Kanada)'],['jma_seamless','JMA (Japonya)']];
+const VARS=['temperature_2m','precipitation','snowfall','freezing_level_height','snow_depth','wind_gusts_10m','visibility'];
+const ENS='ecmwf_ifs025,gfs025,icon_seamless';
+const API='https://api.open-meteo.com/v1/forecast',EAPI='https://ensemble-api.open-meteo.com/v1/ensemble';
 const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const GUNU=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const DAY0=8,DAY1=17;
 const rg=id=>REGIONS.find(r=>r.id===id);
 let reg='feslikan',pi=1;
 try{reg=localStorage.getItem('akd-reg')||reg;pi=+(localStorage.getItem('akd-pt')??1)}catch(e){}
 {const h=location.hash.slice(1);if(rg(h))reg=h}
 if(!rg(reg))reg='feslikan';if(!(pi>=0&&pi<3))pi=1;
-let DATA=null;
+let DATA=null,ensBusy=new Set();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const srt=a=>a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);
+const qt=(a,p)=>{a=srt(a);if(!a.length)return null;const k=(a.length-1)*p,i=Math.floor(k);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(k-i)};
+const med=a=>qt(a,.5);
 const f1=v=>v==null?'–':(Math.round(v*10)/10+0).toLocaleString('tr-TR');
 const f0=v=>v==null?'–':(Math.round(v)+0).toLocaleString('tr-TR');
 const hh=d=>String(d.getHours()).padStart(2,'0')+':00';
 const PT=()=>rg(reg).pts[pi];
+const today0=()=>{const t=new Date();t.setHours(0,0,0,0);return +t};
 
 function frac(T,FL,el){
   if(T==null)return null;
@@ -158,95 +176,152 @@ function snowCm(P,T,FL,el){
   const f=frac(T,FL,el);if(f==null||P==null)return null;
   const r=T<-5?1.3:T<-1?1.0:0.8;return P*f*r}
 
+// deterministic models -> hourly medians + estimated snow on the ground
 function process(loc,pt){
   const h=loc.hourly,n=h.time.length,hours=[];
   for(let i=0;i<n;i++){
-    const t=new Date(h.time[i]);const per=[];
+    const per=[];
     for(const[m]of MODELS){
       const g=k=>{const a=h[k+'_'+m];return a?a[i]:null};
       const T=g('temperature_2m'),P=g('precipitation');
       if(T==null&&P==null){per.push(null);continue}
       const FL=g('freezing_level_height'),s=snowCm(P,T,FL,pt.el);
-      per.push({T,P,FL,s,rain:P!=null&&s!=null?Math.max(0,P-P*frac(T,FL,pt.el)):null,sd:g('snow_depth'),gu:g('wind_gusts_10m'),ms:g('snowfall')});
+      per.push({T,P,FL,s,rain:P!=null&&s!=null?Math.max(0,P-P*frac(T,FL,pt.el)):null,sd:g('snow_depth'),gu:g('wind_gusts_10m'),vis:g('visibility'),ms:g('snowfall')});
     }
-    const v=per.filter(Boolean);
+    const v=per.filter(Boolean);if(!v.length)continue;
     const sn=v.map(x=>x.s).filter(x=>x!=null);
-    hours.push({t,per,n:v.length,
-      s:med(sn),smax:sn.length?Math.max(...sn):null,
-      prob:sn.length?sn.filter(x=>x>=0.1).length/sn.length:0,
-      T:med(v.map(x=>x.T)),rain:med(v.map(x=>x.rain)),
-      FL:med(v.map(x=>x.FL)),sd:med(v.map(x=>x.sd)),gu:med(v.map(x=>x.gu))});
+    const prob=sn.length?sn.filter(x=>x>=0.1).length/sn.length:0;
+    hours.push({ts:h.time[i],t:new Date(h.time[i]),per,
+      s:med(sn),smax:sn.length?Math.max(...sn):null,prob,P:prob,
+      sacc:sn.length>2?(sn.reduce((a,b)=>a+b,0)-Math.max(...sn))/(sn.length-1):med(sn),
+      T:med(v.map(x=>x.T)),rain:med(v.map(x=>x.rain)),FL:med(v.map(x=>x.FL)),
+      sd:med(v.map(x=>x.sd)),gu:med(v.map(x=>x.gu)),vis:med(v.map(x=>x.vis))});
   }
-  return hours.filter(x=>x.n>0)}
+  // snowpack: accumulate snow, melt by degree-hours, rain and settling
+  let d=(hours[0]&&hours[0].sd||0)*100;
+  for(const x of hours){
+    d+=x.sacc||0;
+    if(x.T!=null&&x.T>0)d-=x.T*0.17;
+    d-=(x.rain||0)*0.3;d*=0.997;d=Math.max(0,d);x.gd=d}
+  return {hours,mem:null}}
 
-function days(hours){
-  const by=new Map();
-  for(const x of hours){const k=x.t.toDateString();if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
-  return [...by.values()].map(hs=>{
-    const perM=MODELS.map((_,mi)=>{let s=0,ok=false;for(const x of hs){const p=x.per[mi];if(p&&p.s!=null){s+=p.s;ok=true}}return ok?s:null}).filter(v=>v!=null);
-    const Ts=hs.map(x=>x.T).filter(v=>v!=null);
+// ensemble members -> hourly probability + member arrays for daily ranges
+function addEns(pd,ens,pt){
+  const eh=ens.hourly,idx=new Map(eh.time.map((t,i)=>[t,i]));
+  const keys=Object.keys(eh).filter(k=>k.startsWith('precipitation'));
+  const mem=keys.map(k=>{const Ta=eh['temperature_2m'+k.slice(13)],Pa=eh[k];
+    return Pa.map((p,i)=>snowCm(p,Ta?Ta[i]:null,null,pt.el))}).filter(m=>m.some(v=>v!=null));
+  if(mem.length<10)return;
+  for(const x of pd.hours){const i=idx.get(x.ts);x.ei=i;if(i==null)continue;
+    const v=mem.map(m=>m[i]).filter(z=>z!=null);if(v.length)x.P=v.filter(z=>z>=0.1).length/v.length}
+  pd.mem=mem}
+
+function memSums(pd,hs){
+  if(!pd.mem)return null;
+  const r=pd.mem.map(m=>{let s=0,ok=0;for(const x of hs){if(x.ei==null)continue;const v=m[x.ei];if(v!=null){s+=v;ok++}}return ok?s:null}).filter(v=>v!=null);
+  return r.length>=10?r:null}
+function modSums(hs){
+  return MODELS.map((_,mi)=>{let s=0,ok=false;for(const x of hs){const p=x.per[mi];if(p&&p.s!=null){s+=p.s;ok=true}}return ok?s:null}).filter(v=>v!=null)}
+
+function days(pd){
+  const hours=pd.hours,t0=today0(),by=new Map();
+  for(const x of hours){if(+x.t<t0)continue;const k=x.t.toDateString();if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
+  return [...by.values()].filter(hs=>hs.length>=12).map(hs=>{
+    const dh=hs.filter(x=>x.t.getHours()>=DAY0&&x.t.getHours()<DAY1);
+    const all=memSums(pd,hs)||modSums(hs),day=memSums(pd,dh)||modSums(dh);
+    const snow=med(all)||0,lo=qt(all,.1)||0,hi=qt(all,.9)||0;
+    const dsnow=med(day)||0,pfall=day.length?day.filter(v=>v>=1).length/day.length:0;
+    const Ts=hs.map(x=>x.T).filter(v=>v!=null),dT=dh.map(x=>x.T).filter(v=>v!=null);
+    const gd=med(dh.map(x=>x.gd))||0;
+    const gust=Math.max(0,...dh.map(x=>x.gu||0));
+    const rain=dh.reduce((s,x)=>s+(x.rain||0),0);
+    const vis=srt(dh.map(x=>x.vis))[0];
     let ice=false;
-    for(const x of hs){if(x.T!=null&&x.T<=0){const k=hours.indexOf(x),prev=hours.slice(Math.max(0,k-12),k);if(prev.some(p=>(p.rain||0)>0.3)||(x.sd||0)>0.01){ice=true;break}}}
-    const snow=med(perM)||0,prob=perM.length?perM.filter(v=>v>=1).length/perM.length:0;
-    const depth=hs[hs.length-1].sd,dcm=depth!=null?depth*100:null;
-    const gust=Math.max(...hs.map(x=>x.gu||0));
+    for(const x of hs){if(x.T!=null&&x.T<=0){const k=hours.indexOf(x),prev=hours.slice(Math.max(0,k-12),k);if(prev.some(p=>(p.rain||0)>0.3)||x.gd>0.5){ice=true;break}}}
+    // trip score for driving on / in snow
+    const why=[];let sc=0;
+    const g=5*Math.min(1,gd/15);sc+=g;
+    if(gd>=1)why.push(`yerde ~${f0(gd)} cm kar`);else why.push('yerde kar yok');
+    const f=4*pfall*Math.min(1,dsnow/3);sc+=f;
+    if(pfall>=0.3&&dsnow>=0.5)why.push(`gündüz kar yağışı %${Math.round(pfall*100)} (~${f0(Math.max(1,dsnow))} cm)`);
+    if(gd>=5&&pfall>=0.5)sc+=1;
+    if(gust>=70){sc-=4;why.push(`tipi riski, rüzgâr ${f0(gust)} km/s`)}else if(gust>=50){sc-=2;why.push(`sert rüzgâr ${f0(gust)} km/s`)}
+    if(rain>=3){sc-=2;why.push('sulu kar/yağmur')}else if(rain>=1){sc-=1;why.push('biraz yağmur')}
+    if(vis!=null&&vis<200){sc-=1.5;why.push('sis, görüş düşük')}
+    if(snow>=25||gd>=60){sc-=3;why.push('yol kapanabilir, saplanma riski')}
+    if(dT.length&&Math.min(...dT)<-15){sc-=1;why.push('çok soğuk')}
+    sc=Math.max(0,Math.min(10,Math.round(sc*2)/2));
+    const lvl=sc>=8?3:sc>=6?2:sc>=4?1:0;
     let road=['Uygun',''];
     if(ice)road=['Buzlanma riski','w'];
-    if(snow>=3||(dcm||0)>=5)road=['Zincir/4x4 şart','w'];
-    if(snow>=15||(dcm||0)>=30)road=['Kapanabilir','b'];
-    const sh=hs.filter(x=>x.prob>=0.5&&(x.s||0)>=0.2);
-    return {d:hs[0].t,snow,smax:perM.length?Math.max(...perM):0,prob,tmin:Ts.length?Math.min(...Ts):null,tmax:Ts.length?Math.max(...Ts):null,
-      gust,dcm,road,ice,win:sh.length?hh(sh[0].t)+'–'+hh(new Date(+sh[sh.length-1].t+3600e3)):''};
+    if(snow>=3||gd>=5)road=['Zincir/4x4 şart','w'];
+    if(snow>=15||gd>=30)road=['Kapanabilir','b'];
+    const sh=hs.filter(x=>x.P>=0.5&&(x.s||0)>=0.2);
+    return {d:hs[0].t,snow,lo,hi,ens:!!memSums(pd,hs),dsnow,pfall,gd,gust,rain,vis,sc,lvl,why,road,
+      tmin:Ts.length?Math.min(...Ts):null,tmax:Ts.length?Math.max(...Ts):null,
+      win:sh.length?hh(sh[0].t)+'–'+hh(new Date(+sh[sh.length-1].t+3600e3)):''};
   })}
+const LBL=['Zayıf','Orta','İyi','Mükemmel'];
+const best=D=>D.reduce((b,d)=>d.sc>b.sc?d:b,D[0]);
 
 function nextSnow(hours){
   const now=Date.now()-3600e3;const fut=hours.filter(x=>+x.t>=now);
-  const i=fut.findIndex(x=>x.prob>=0.5&&(x.s||0)>=0.2);
-  if(i<0)return {none:true,maxp:Math.max(0,...fut.map(x=>x.prob))};
+  const i=fut.findIndex(x=>x.P>=0.5&&(x.s||0)>=0.2);
+  if(i<0)return {none:true,maxp:Math.max(0,...fut.map(x=>x.P))};
   let j=i,tot=0;
-  while(j<fut.length&&(fut[j].s||0)>=0.05&&fut[j].prob>=0.25){tot+=fut[j].s||0;j++}
-  return {a:fut[i].t,b:new Date(+fut[j-1].t+3600e3),tot,p:fut[i].prob,now:+fut[i].t<=Date.now()}}
+  while(j<fut.length&&(fut[j].s||0)>=0.05&&fut[j].P>=0.25){tot+=fut[j].s||0;j++}
+  return {a:fut[i].t,b:new Date(+fut[j-1].t+3600e3),tot,p:fut[i].P,now:+fut[i].t<=Date.now()}}
 
-function dayName(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);
-  const k=Math.round((x-t)/864e5);return k===0?'Bugün':k===1?'Yarın':GUNU[d.getDay()]}
-const curH=hours=>hours.find(x=>+x.t>=Date.now()-3600e3)||hours[0];
+function dayName(d){const x=new Date(d);x.setHours(0,0,0,0);
+  const k=Math.round((x-today0())/864e5);return k===0?'Bugün':k===1?'Yarın':GUNU[d.getDay()]}
+const dayShort=d=>{const n=dayName(d);return n==='Bugün'||n==='Yarın'?n:GUN[d.getDay()]};
+const curH=hours=>hours.find(x=>+x.t>=Date.now()-3600e3)||hours[hours.length-1];
+const past7=hours=>hours.filter(x=>+x.t<Date.now()&&+x.t>=Date.now()-7*864e5).reduce((s,x)=>s+(x.s||0),0);
 
 function renderNav(){
   $('regs').innerHTML=REGIONS.map(r=>`<button data-id="${r.id}" aria-pressed="${r.id===reg}">${esc(r.ad)}</button>`).join('');
   $('pts').innerHTML=rg(reg).pts.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===pi}">${esc(p.ad)} · ${p.el} m</button>`).join('');
   const r=rg(reg);$('h1').textContent=r.tam+' kar durumu';
-  $('sub').textContent=`${r.ilce} merkezi değil, yaylanın kendisi: her nokta kendi rakımında hesaplanır, 4 hava modeli karşılaştırılır.`;
+  $('sub').textContent=`${r.ilce} merkezi değil, yaylanın kendisi: her nokta kendi rakımında, 7 model ve 122 senaryoyla hesaplanır.`;
   document.title=r.ad+' kar durumu'}
 
 function render(){
   renderNav();if(!DATA)return;
-  const pt=PT(),hours=DATA[reg][pi],D=days(hours);
-  const ns=nextSnow(hours);
-  if(ns.none){$('big').textContent='7 gün içinde kar beklenmiyor';
-    $('ansp').textContent=`${pt.ad} (${pt.el} m). En yüksek saatlik kar ihtimali %${Math.round(ns.maxp*100)}.`}
-  else{$('big').textContent=ns.now?`Şu an kar yağıyor, ~${f0(Math.max(1,ns.tot))} cm`:`${dayName(ns.a)} ${hh(ns.a)}'de kar, ~${f0(Math.max(1,ns.tot))} cm`;
-    $('ansp').textContent=`${pt.ad} (${pt.el} m): ${dayName(ns.a)} ${hh(ns.a)} – ${dayName(ns.b)===dayName(ns.a)?'':dayName(ns.b)+' '}${hh(ns.b)} arası. Modellerin %${Math.round(ns.p*100)}'i kar gösteriyor.`}
-  const r=D[0].road;$('road').hidden=false;$('road').className='road '+r[1];$('road').textContent='Bugün yol: '+r[0];
+  const pt=PT(),pd=DATA[reg][pi],hours=pd.hours,D=days(pd),B=best(D),ns=nextSnow(hours);
+  if(!pd.mem&&!ensBusy.has(reg))ensureEns(reg);
+  const nsTxt=ns.none?`7 gün içinde kar beklenmiyor (en yüksek ihtimal %${Math.round(ns.maxp*100)}).`
+    :(ns.now?'Şu an kar yağıyor':`Sıradaki kar: ${dayName(ns.a)} ${hh(ns.a)}–${dayName(ns.b)===dayName(ns.a)?'':dayName(ns.b)+' '}${hh(ns.b)}`)+`, ~${f0(Math.max(1,ns.tot))} cm, ihtimal %${Math.round(ns.p*100)}.`;
+  if(B.sc>=4){$('big').textContent=`En iyi gün: ${dayName(B.d)} · ${f1(B.sc)}/10`;
+    $('ansp').textContent=`${pt.ad} (${pt.el} m): ${B.why.join(', ')}. ${nsTxt}`}
+  else{$('big').textContent='Bu hafta kar sürüşü zayıf';
+    $('ansp').textContent=`${pt.ad} (${pt.el} m): `+(B.sc>0?`en iyisi ${dayName(B.d)} ${f1(B.sc)}/10 (${B.why.join(', ')}). `:'7 gün boyunca ne yerde kar ne de gündüz kar yağışı bekleniyor. ')+nsTxt}
+  const T0=D[0];
+  $('road').hidden=false;$('road').className='road s'+T0.lvl;$('road').textContent=`Bugün: ${f1(T0.sc)}/10 · ${LBL[T0.lvl]}`;
+  $('road2').hidden=false;$('road2').className='road '+T0.road[1];$('road2').textContent='Yol: '+T0.road[0];
   const cur=curH(hours);
-  const d3=D.slice(0,3).reduce((s,d)=>s+d.snow,0);
-  $('stats').innerHTML=[[f1(cur.T)+' °C','Şu an sıcaklık'],[cur.FL!=null?f0(cur.FL)+' m':'–','Donma seviyesi'],[f0(d3)+' cm','3 günlük kar'],[cur.sd!=null?f0(cur.sd*100)+' cm':'–','Yerdeki kar (model)']]
+  $('stats').innerHTML=[[f1(cur.T)+' °C','Şu an sıcaklık'],[f0(cur.gd)+' cm','Yerde kar (tahmini)'],[f0(past7(hours))+' cm','Son 7 günde yağan'],[cur.FL!=null?f0(cur.FL)+' m':'–','Donma seviyesi']]
     .map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-  // overview
-  $('ov').innerHTML='<thead><tr><th>Bölge</th><th class="hm">Rakım</th><th class="hm">Şimdi</th><th>Sıradaki kar</th><th>3 gün</th><th>Bugün yol</th></tr></thead><tbody>'+
-    REGIONS.map(R=>{const hs=DATA[R.id][1],c=curH(hs),n=nextSnow(hs),dd=days(hs),s3=dd.slice(0,3).reduce((s,d)=>s+d.snow,0);
-      return `<tr class="${R.id===reg?'on':''}"><td><a href="#${R.id}">${esc(R.ad)}</a></td><td class="hm n">${R.pts[1].el} m</td><td class="hm n">${f1(c.T)} °C</td>
-      <td class="n">${n.none?'7 günde yok':esc((n.now?'Şu an':(['Bugün','Yarın'].includes(dayName(n.a))?dayName(n.a):GUN[n.a.getDay()])+' '+hh(n.a))+' · '+f0(Math.max(1,n.tot))+' cm')}</td>
-      <td class="n"><b>${f0(s3)} cm</b></td><td><span class="pill ${dd[0].road[1]}">${esc(dd[0].road[0])}</span></td></tr>`}).join('')+'</tbody>';
+  $('ov').innerHTML='<thead><tr><th>Bölge</th><th>En iyi gün</th><th class="hm">Yerde kar</th><th>Sıradaki kar</th><th class="hm">Bugün yol</th></tr></thead><tbody>'+
+    REGIONS.map(R=>{const p=DATA[R.id][1],dd=days(p),b=best(dd),n=nextSnow(p.hours),c=curH(p.hours);
+      return `<tr class="${R.id===reg?'on':''}"><td><a href="#${R.id}">${esc(R.ad)}</a></td>
+      <td class="n">${b.sc>0?`${esc(dayShort(b.d))} <span class="sc s${b.lvl}">${f1(b.sc)}</span>`:'Yok'}</td>
+      <td class="hm n">${f0(c.gd)} cm</td>
+      <td class="n">${n.none?'7 günde yok':esc((n.now?'Şu an':dayShort(n.a)+' '+hh(n.a))+' · '+f0(Math.max(1,n.tot))+' cm')}</td>
+      <td class="hm"><span class="pill ${dd[0].road[1]}">${esc(dd[0].road[0])}</span></td></tr>`}).join('')+'</tbody>';
   drawProf(cur);draw();
-  $('days').innerHTML='<thead><tr><th>Gün</th><th>Kar</th><th>İhtimal</th><th>Kar saatleri</th><th>Sıcaklık</th><th>Rüzgâr</th><th>Yerde kar</th><th>Yol</th></tr></thead><tbody>'+
+  $('days').innerHTML='<thead><tr><th>Gün</th><th>Puan</th><th>Kar (24 saat)</th><th>Gündüz kar ihtimali</th><th>Yerde kar</th><th>Kar saatleri</th><th>Sıcaklık</th><th>Rüzgâr</th><th>Yol</th></tr></thead><tbody>'+
     D.map(d=>`<tr><td>${esc(dayName(d.d))} <span style="color:var(--mut)">${d.d.getDate()}.${d.d.getMonth()+1}</span></td>
-    <td><b>${f0(d.snow)} cm</b>${d.smax>=1&&Math.round(d.smax)>Math.round(d.snow)?` <span style="color:var(--mut)">(en çok ${f0(d.smax)})</span>`:''}</td>
-    <td>%${Math.round(d.prob*100)}<span class="pbar"><i style="width:${Math.round(d.prob*100)}%"></i></span></td>
-    <td>${esc(d.win)}</td><td>${f0(d.tmin)} / ${f0(d.tmax)} °C</td><td>${f0(d.gust)} km/s</td>
-    <td>${d.dcm!=null?f0(d.dcm)+' cm':'–'}</td><td><span class="pill ${d.road[1]}">${esc(d.road[0])}</span></td></tr>`).join('')+'</tbody>';
-  const tot=MODELS.map((_,mi)=>{let s=0,ms=0,ok=false;for(const x of hours){const p=x.per[mi];if(p){ok=true;s+=p.s||0;ms+=p.ms||0}}return ok?[s,ms]:null});
+    <td class="l"><span class="sc s${d.lvl}">${f1(d.sc)}</span> ${LBL[d.lvl]}<span class="why">${esc(d.why.join(', '))}</span></td>
+    <td><b>${f0(d.snow)} cm</b>${d.hi>=1?` <span class="rng">(${f0(d.lo)}–${f0(d.hi)})</span>`:''}</td>
+    <td>%${Math.round(d.pfall*100)}<span class="pbar"><i style="width:${Math.round(d.pfall*100)}%"></i></span></td>
+    <td>~${f0(d.gd)} cm</td><td>${esc(d.win)}</td><td>${f0(d.tmin)} / ${f0(d.tmax)} °C</td><td>${f0(d.gust)} km/s</td>
+    <td><span class="pill ${d.road[1]}">${esc(d.road[0])}</span></td></tr>`).join('')+'</tbody>';
+  const fut=hours.filter(x=>+x.t>=today0());
+  const tot=MODELS.map((_,mi)=>{let s=0,ms=0,ok=false;for(const x of fut){const p=x.per[mi];if(p){ok=true;s+=p.s||0;ms+=p.ms||0}}return ok?[s,ms]:null});
+  const es=memSums(pd,fut);
   $('mods').innerHTML='<thead><tr><th>Model</th><th>Bu uygulama (rakıma göre)</th><th>Modelin kendi verisi</th></tr></thead><tbody>'+
-    MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+'</tbody>';
+    MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+
+    `<tr><td><b>Ensemble</b> <span class="rng">${es?es.length+' senaryo':'yükleniyor…'}</span></td><td>${es?`<b>${f0(med(es))} cm</b> <span class="rng">(${f0(qt(es,.1))}–${f0(qt(es,.9))})</span>`:'–'}</td><td>–</td></tr></tbody>`;
 }
 
 function drawProf(cur){
@@ -262,7 +337,7 @@ function drawProf(cur){
   let flakes='';for(let i=0;i<14;i++)flakes+=`<circle class="flake" style="animation-delay:${(i*0.43)%6}s" cx="${(i*73%100)/100*W}" cy="${(i*37%40)}" r="2" fill="#fff" opacity=".7"/>`;
   s.innerHTML=`<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6b57"/><stop offset="1" stop-color="#173126"/></linearGradient>
   <clipPath id="cp"><path d="${path}"/></clipPath></defs>
-  ${cur.prob>0.3?flakes:''}
+  ${cur.P>0.3?flakes:''}
   <path d="${path}" fill="url(#mg)"/>
   <rect x="0" y="0" width="${W}" height="${sy}" fill="#f4f8fb" clip-path="url(#cp)" opacity=".95"/>
   ${snowLine!=null&&snowLine<hi?`<line x1="0" x2="${W}" y1="${sy}" y2="${sy}" stroke="#9cc8ff" stroke-dasharray="5 5"/>
@@ -274,21 +349,24 @@ function drawProf(cur){
 
 function draw(){
   if(!DATA)return;const s=$('ch'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const hours=DATA[reg][pi],n=hours.length,narrow=W<520;
-  const L=narrow?30:40,R=narrow?30:40,T=26,B=28,pw=W-L-R;
+  const hours=DATA[reg][pi].hours.filter(x=>+x.t>=today0()),n=hours.length,narrow=W<520;if(!n)return;
+  const L=narrow?30:40,R=narrow?34:44,T=26,B=28,pw=W-L-R;
   const topH=(H-T-B)*0.58,tTop=T+topH+16,tH=H-B-tTop;
   const smax=Math.max(2,...hours.map(x=>x.smax||0),...hours.map(x=>x.rain||0));
+  const gmax=Math.max(10,...hours.map(x=>x.gd||0));
   const Ts=hours.map(x=>x.T).filter(v=>v!=null),tmin=Math.floor(Math.min(...Ts,-2)),tmax=Math.ceil(Math.max(...Ts,4));
   const x=i=>L+i/n*pw,bw=Math.max(1,pw/n-0.5);
-  const ys=v=>T+topH-v/smax*topH,yt=v=>tTop+tH-(v-tmin)/(tmax-tmin)*tH;
+  const ys=v=>T+topH-v/smax*topH,yg=v=>T+topH-v/gmax*topH,yt=v=>tTop+tH-(v-tmin)/(tmax-tmin)*tH;
   let g='';
   hours.forEach((h,i)=>{if(h.t.getHours()===0||i===0){g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T-18}" y2="${H-B}" stroke="var(--line)"/>
     <text x="${x(i)+4}" y="${T-6}" font-size="12" fill="var(--mut)">${esc(narrow?GUN[h.t.getDay()]:GUN[h.t.getDay()]+' '+h.t.getDate())}</text>`}});
-  hours.forEach((h,i)=>{if(h.prob>0)g+=`<rect x="${x(i)}" y="${T+topH+3}" width="${bw+0.5}" height="6" fill="var(--ice)" opacity="${(h.prob*0.85).toFixed(2)}"/>`});
+  hours.forEach((h,i)=>{if(h.P>0)g+=`<rect x="${x(i)}" y="${T+topH+3}" width="${bw+0.5}" height="6" fill="var(--ice)" opacity="${(h.P*0.85).toFixed(2)}"/>`});
   hours.forEach((h,i)=>{
     if((h.rain||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.rain)}" width="${bw}" height="${T+topH-ys(h.rain)}" fill="#9aa9a2" opacity=".7"/>`;
     if((h.smax||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.smax)}" width="${bw}" height="${T+topH-ys(h.smax)}" fill="var(--ice)" opacity=".25"/>`;
     if((h.s||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.s)}" width="${bw}" height="${T+topH-ys(h.s)}" fill="var(--ice)"/>`});
+  g+=`<path d="${hours.map((h,i)=>(i?'L':'M')+(x(i)+bw/2).toFixed(1)+','+yg(h.gd||0).toFixed(1)).join(' ')}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="1 0"/>
+  <text x="${W-R+4}" y="${T+8}" font-size="11" fill="var(--mut)">${f0(gmax)}</text><text x="${W-R+4}" y="${T+20}" font-size="10" fill="var(--mut)">cm</text>`;
   g+=`<line x1="${L}" x2="${W-R}" y1="${T+topH}" y2="${T+topH}" stroke="var(--mut)"/>
   <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="11" fill="var(--mut)">${f1(smax)}</text><text x="${L-4}" y="${T+topH}" text-anchor="end" font-size="11" fill="var(--mut)">0</text>
   ${narrow?'':`<text x="${L+4}" y="${T+10}" font-size="12" fill="var(--mut)">cm kar / mm yağmur, saatlik</text>`}`;
@@ -301,7 +379,7 @@ function draw(){
   s.onpointermove=e=>{const rc=s.getBoundingClientRect(),px=e.clientX-rc.left,i=Math.floor((px-L)/pw*n);
     const tip=$('tip');if(i<0||i>=n){tip.style.display='none';return}
     const h=hours[i];$('cur').setAttribute('x1',x(i)+bw/2);$('cur').setAttribute('x2',x(i)+bw/2);$('cur').setAttribute('opacity','.4');
-    tip.innerHTML=`<b>${esc(GUNU[h.t.getDay()]+' '+hh(h.t))}</b><br>Kar: ${f1(h.s)} cm (en çok ${f1(h.smax)})<br>İhtimal: %${Math.round(h.prob*100)} · Yağmur: ${f1(h.rain)} mm<br>Sıcaklık: ${f1(h.T)} °C · Donma: ${f0(h.FL)} m`;
+    tip.innerHTML=`<b>${esc(GUNU[h.t.getDay()]+' '+hh(h.t))}</b><br>Kar: ${f1(h.s)} cm (en çok ${f1(h.smax)}) · ihtimal %${Math.round(h.P*100)}<br>Yerde: ~${f0(h.gd)} cm · Yağmur: ${f1(h.rain)} mm<br>Sıcaklık: ${f1(h.T)} °C · Rüzgâr: ${f0(h.gu)} km/s`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(Math.max(4,px+12),W-tw-4)+'px';tip.style.top='8px'};
   s.onpointerleave=()=>{$('tip').style.display='none';const c=$('cur');if(c)c.setAttribute('opacity','0')};
 }
@@ -312,22 +390,35 @@ $('regs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 $('pts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.i;save();render()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(rg(h)){setReg(h);scrollTo({top:0,behavior:'smooth'})}});
 
+const q=(pts,extra)=>'?latitude='+pts.map(p=>p.lat)+'&longitude='+pts.map(p=>p.lon)+'&elevation='+pts.map(p=>p.el)+extra+'&timezone=Europe%2FIstanbul';
+const getJ=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();return Array.isArray(j)?j:[j]};
+const ensQ=pts=>EAPI+q(pts,'&hourly=temperature_2m,precipitation&models='+ENS+'&forecast_days=7');
+
+// ensemble for all three points of a region (centres come with the main load)
+async function ensureEns(id){
+  if(!DATA||ensBusy.has(id))return;ensBusy.add(id);
+  const R=rg(id),need=R.pts.map((p,i)=>i).filter(i=>!DATA[id][i].mem);
+  if(!need.length)return;
+  try{const arr=await getJ(ensQ(need.map(i=>R.pts[i])));need.forEach((i,k)=>addEns(DATA[id][i],arr[k],R.pts[i]));if(id===reg)render()}catch(e){}
+}
+
 async function load(){
   $('rf').disabled=true;$('rf').textContent='Yükleniyor…';$('err').style.display='none';
-  const all=REGIONS.flatMap(r=>r.pts);
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+all.map(p=>p.lat)+'&longitude='+all.map(p=>p.lon)+'&elevation='+all.map(p=>p.el)+
-    '&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m[0])+'&forecast_days=7&timezone=Europe%2FIstanbul';
+  const all=REGIONS.flatMap(r=>r.pts),cen=REGIONS.map(r=>r.pts[1]);
   try{
-    const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();const arr=Array.isArray(j)?j:[j];
-    const D={};let k=0;for(const R of REGIONS)D[R.id]=R.pts.map(p=>process(arr[k++],p));
-    DATA=D;render();
-    $('upd').textContent='Son güncelleme: '+new Date().toLocaleString('tr-TR')+'. Her 30 dakikada kendiliğinden yenilenir.';
+    const [det,ens]=await Promise.allSettled([
+      getJ(API+q(all,'&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m[0])+'&forecast_days=7&past_days=7')),
+      getJ(ensQ(cen))]);
+    if(det.status!=='fulfilled')throw det.reason;
+    const D={};let k=0;for(const R of REGIONS)D[R.id]=R.pts.map(p=>process(det.value[k++],p));
+    if(ens.status==='fulfilled')REGIONS.forEach((R,i)=>addEns(D[R.id][1],ens.value[i],R.pts[1]));
+    DATA=D;ensBusy=new Set();render();
+    $('upd').textContent='Son güncelleme: '+new Date().toLocaleString('tr-TR')+'. Her 30 dakikada kendiliğinden yenilenir.'+(ens.status==='fulfilled'?'':' Ensemble alınamadı; ihtimaller 7 modelden hesaplandı.');
   }catch(e){$('err').style.display='block';$('err').textContent='Tahmin alınamadı ('+e.message+'). İnternet bağlantısını kontrol edip Yenile\'ye basın.';
     if(!DATA)$('big').textContent='Veri yok'}
   $('rf').disabled=false;$('rf').textContent='Yenile'}
 $('rf').addEventListener('click',load);
-const ro=new ResizeObserver(()=>{if(DATA){draw();drawProf(curH(DATA[reg][pi]))}});
+const ro=new ResizeObserver(()=>{if(DATA){draw();drawProf(curH(DATA[reg][pi].hours))}});
 ro.observe($('fig'));ro.observe($('prof'));
 render();load();setInterval(load,30*60e3);
 }

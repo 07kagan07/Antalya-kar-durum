@@ -1,6 +1,11 @@
 # Antalya kar durumu
 
-Antalya yaylaları için rakıma göre düzeltilmiş, 4 modelli (ECMWF, ICON, GFS, Météo-France) saatlik kar tahmini ve offroad yol durumu.
+Antalya yaylaları için rakıma göre düzeltilmiş kar tahmini ve **kar sürüşü için günlük gidiş puanı** (offroad).
+
+- 7 model: ECMWF 9 km, ICON, GFS, Météo-France, UK Met Office, GEM, JMA
+- 122 senaryoluk ensemble (ECMWF, GFS, ICON) ile gerçek kar ihtimali ve %10–%90 aralığı
+- Son 7 günün yağışından yerdeki kar tahmini (birikim + erime)
+- Gidiş puanı (0–10): yerde kar + gündüz kar yağışı artırır; tipi, sulu kar, sis, yolu kapatacak kar düşürür
 
 Bölgeler (her biri alçak / orta / yüksek 3 noktada):
 
