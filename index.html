@@ -33,6 +33,7 @@ h2{font-size:22px;margin:0 0 14px;font-weight:800}
 .regs button{flex:none}
 .regs button[aria-pressed=true]{background:#e8590c;border-color:#e8590c;color:#fff}
 .ov td a{color:inherit;font-weight:600}
+.ov td{white-space:normal}.ov td.n{white-space:nowrap}
 .ov tr.on td{background:light-dark(#eef5f1,#1b2f27)}
 .pts button,.regs button,.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #6d9483;background:transparent;color:#eef5f1;cursor:pointer}
 .pts button[aria-pressed=true]{background:#eef5f1;color:var(--pine);border-color:#eef5f1}
@@ -45,6 +46,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 .road.w{background:var(--warn);color:#fff}.road.b{background:#c92a2a;color:#fff}
 .prof{position:relative;height:clamp(200px,28vw,280px)}
 .prof svg{position:absolute;inset:0;width:100%;height:100%}
+#prof text{fill:#fff;paint-order:stroke;stroke:#14211c;stroke-width:3px;stroke-linejoin:round}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:28px}
 .stats div{background:var(--card);padding:14px 16px}
 .stats b{display:block;font-size:26px;line-height:1.1;white-space:nowrap}
@@ -69,7 +71,7 @@ td.l{white-space:normal}
 .btn{border-color:var(--line);color:var(--ink);background:var(--card)}
 #err{display:none;background:#c92a2a;color:#fff;padding:12px 16px;border-radius:8px;margin-bottom:20px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.ans{padding-bottom:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+@media(max-width:600px){table{font-size:13px}.ov .hm{display:none}.ov th,.ov td{padding:10px 8px}.ov .pill{font-size:13px;padding:2px 8px}#mods th{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){.flake{animation:fall 6s linear infinite}@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(60px);opacity:0}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -91,7 +93,7 @@ td.l{white-space:normal}
   <div class="stats" id="stats"></div>
 
   <h2>Tüm bölgeler (orta nokta)</h2>
-  <div><table class="stack ov" id="ov"></table></div>
+  <div><table class="ov" id="ov"></table></div>
 
   <div class="top"><h2>Saatlik tahmin, 7 gün</h2><button class="btn" id="rf">Yenile</button></div>
   <div class="fig" id="fig"><svg id="ch"></svg><div class="tip" id="tip"></div></div>
@@ -230,20 +232,20 @@ function render(){
   $('stats').innerHTML=[[f1(cur.T)+' °C','Şu an sıcaklık'],[cur.FL!=null?f0(cur.FL)+' m':'–','Donma seviyesi'],[f0(d3)+' cm','3 günlük kar'],[cur.sd!=null?f0(cur.sd*100)+' cm':'–','Yerdeki kar (model)']]
     .map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   // overview
-  $('ov').innerHTML='<thead><tr><th>Bölge</th><th>Rakım</th><th>Şimdi</th><th>Sıradaki kar</th><th>3 gün</th><th>Bugün yol</th></tr></thead><tbody>'+
+  $('ov').innerHTML='<thead><tr><th>Bölge</th><th class="hm">Rakım</th><th class="hm">Şimdi</th><th>Sıradaki kar</th><th>3 gün</th><th>Bugün yol</th></tr></thead><tbody>'+
     REGIONS.map(R=>{const hs=DATA[R.id][1],c=curH(hs),n=nextSnow(hs),dd=days(hs),s3=dd.slice(0,3).reduce((s,d)=>s+d.snow,0);
-      return `<tr class="${R.id===reg?'on':''}"><td><a href="#${R.id}">${esc(R.ad)}</a></td><td>${R.pts[1].el} m</td><td>${f1(c.T)} °C</td>
-      <td>${n.none?'7 günde yok':esc((n.now?'Şu an':dayName(n.a)+' '+hh(n.a))+', ~'+f0(Math.max(1,n.tot))+' cm')}</td>
-      <td><b>${f0(s3)} cm</b></td><td><span class="pill ${dd[0].road[1]}">${esc(dd[0].road[0])}</span></td></tr>`}).join('')+'</tbody>';
+      return `<tr class="${R.id===reg?'on':''}"><td><a href="#${R.id}">${esc(R.ad)}</a></td><td class="hm n">${R.pts[1].el} m</td><td class="hm n">${f1(c.T)} °C</td>
+      <td class="n">${n.none?'7 günde yok':esc((n.now?'Şu an':(['Bugün','Yarın'].includes(dayName(n.a))?dayName(n.a):GUN[n.a.getDay()])+' '+hh(n.a))+' · '+f0(Math.max(1,n.tot))+' cm')}</td>
+      <td class="n"><b>${f0(s3)} cm</b></td><td><span class="pill ${dd[0].road[1]}">${esc(dd[0].road[0])}</span></td></tr>`}).join('')+'</tbody>';
   drawProf(cur);draw();
   $('days').innerHTML='<thead><tr><th>Gün</th><th>Kar</th><th>İhtimal</th><th>Kar saatleri</th><th>Sıcaklık</th><th>Rüzgâr</th><th>Yerde kar</th><th>Yol</th></tr></thead><tbody>'+
     D.map(d=>`<tr><td>${esc(dayName(d.d))} <span style="color:var(--mut)">${d.d.getDate()}.${d.d.getMonth()+1}</span></td>
     <td><b>${f0(d.snow)} cm</b>${d.smax>=1&&Math.round(d.smax)>Math.round(d.snow)?` <span style="color:var(--mut)">(en çok ${f0(d.smax)})</span>`:''}</td>
     <td>%${Math.round(d.prob*100)}<span class="pbar"><i style="width:${Math.round(d.prob*100)}%"></i></span></td>
-    <td>${esc(d.win||'–')}</td><td>${f0(d.tmin)} / ${f0(d.tmax)} °C</td><td>${f0(d.gust)} km/s</td>
+    <td>${esc(d.win)}</td><td>${f0(d.tmin)} / ${f0(d.tmax)} °C</td><td>${f0(d.gust)} km/s</td>
     <td>${d.dcm!=null?f0(d.dcm)+' cm':'–'}</td><td><span class="pill ${d.road[1]}">${esc(d.road[0])}</span></td></tr>`).join('')+'</tbody>';
   const tot=MODELS.map((_,mi)=>{let s=0,ms=0,ok=false;for(const x of hours){const p=x.per[mi];if(p){ok=true;s+=p.s||0;ms+=p.ms||0}}return ok?[s,ms]:null});
-  $('mods').innerHTML='<thead><tr><th>Model</th><th>Bu uygulama (rakım düzeltmeli)</th><th>Modelin kendi kar verisi</th></tr></thead><tbody>'+
+  $('mods').innerHTML='<thead><tr><th>Model</th><th>Bu uygulama (rakıma göre)</th><th>Modelin kendi verisi</th></tr></thead><tbody>'+
     MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+'</tbody>';
 }
 
@@ -264,10 +266,10 @@ function drawProf(cur){
   <path d="${path}" fill="url(#mg)"/>
   <rect x="0" y="0" width="${W}" height="${sy}" fill="#f4f8fb" clip-path="url(#cp)" opacity=".95"/>
   ${snowLine!=null&&snowLine<hi?`<line x1="0" x2="${W}" y1="${sy}" y2="${sy}" stroke="#9cc8ff" stroke-dasharray="5 5"/>
-  <text x="6" y="${Math.max(14,Math.min(H-34,sy-6))}" fill="#cfe5ff" font-size="13">Kar çizgisi ≈ ${f0(snowLine)} m</text>`:`<text x="6" y="16" fill="#cfe5ff" font-size="13">Kar çizgisi ${snowLine!=null?'≈ '+f0(snowLine)+' m (bölgenin üstünde)':''}</text>`}
+  <text x="6" y="${Math.max(14,Math.min(H-34,sy-6))}" font-size="13">Kar çizgisi ≈ ${f0(snowLine)} m</text>`:`<text x="6" y="16" font-size="13">Kar çizgisi ${snowLine!=null?'≈ '+f0(snowLine)+' m (bölgenin üstünde)':''}</text>`}
   ${pts.map((p,i)=>{const cx=pos[i]*W,cy=y(p.el),on=i===pi;
     return `<circle cx="${cx}" cy="${cy}" r="${on?8:5}" fill="${on?'#e8590c':'#fff'}" stroke="#14211c" stroke-width="2"/>
-    <text x="${cx}" y="${H-8}" text-anchor="middle" fill="#eef5f1" font-size="${W<420?11:13}" font-weight="${on?800:400}">${esc(W<420?p.el+' m':p.ad+' · '+p.el+' m')}</text>`}).join('')}`;
+    <text x="${cx}" y="${H-8}" text-anchor="middle" font-size="${W<420?11:13}" font-weight="${on?800:400}">${esc(W<420?p.el+' m':p.ad+' · '+p.el+' m')}</text>`}).join('')}`;
 }
 
 function draw(){
@@ -289,7 +291,7 @@ function draw(){
     if((h.s||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.s)}" width="${bw}" height="${T+topH-ys(h.s)}" fill="var(--ice)"/>`});
   g+=`<line x1="${L}" x2="${W-R}" y1="${T+topH}" y2="${T+topH}" stroke="var(--mut)"/>
   <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="11" fill="var(--mut)">${f1(smax)}</text><text x="${L-4}" y="${T+topH}" text-anchor="end" font-size="11" fill="var(--mut)">0</text>
-  <text x="${L+4}" y="${T+10}" font-size="12" fill="var(--mut)">${narrow?'cm / mm':'cm kar / mm yağmur, saatlik'}</text>`;
+  ${narrow?'':`<text x="${L+4}" y="${T+10}" font-size="12" fill="var(--mut)">cm kar / mm yağmur, saatlik</text>`}`;
   if(tmin<0&&tmax>0)g+=`<line x1="${L}" x2="${W-R}" y1="${yt(0)}" y2="${yt(0)}" stroke="var(--ice)" stroke-dasharray="4 4"/><text x="${W-R+4}" y="${yt(0)+4}" font-size="11" fill="var(--ice)">0°</text>`;
   g+=`<text x="${W-R+4}" y="${tTop+8}" font-size="11" fill="var(--mut)">${tmax}°</text><text x="${W-R+4}" y="${tTop+tH}" font-size="11" fill="var(--mut)">${tmin}°</text>`;
   g+=`<path d="${hours.map((h,i)=>h.T==null?'':(i?'L':'M')+(x(i)+bw/2).toFixed(1)+','+yt(h.T).toFixed(1)).join(' ')}" fill="none" stroke="var(--warn)" stroke-width="2"/>`;
