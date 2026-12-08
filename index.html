@@ -103,7 +103,7 @@ td.l{white-space:normal}
   <div class="top"><h2>Saatlik tahmin, 7 gün</h2><button class="btn" id="rf">Yenile</button></div>
   <div class="fig" id="fig"><svg id="ch"></svg><div class="tip" id="tip"></div></div>
   <div class="leg">
-    <span><i style="background:var(--ice)"></i>Kar (cm/saat, 7 modelin ortancası)</span>
+    <span><i style="background:var(--ice)"></i>Kar (cm/saat, modellerin ortancası)</span>
     <span><i style="background:var(--ice);opacity:.25"></i>En yüksek model</span>
     <span><i style="background:#9aa9a2"></i>Yağmur (mm)</span>
     <span><i style="background:var(--warn);height:3px"></i>Sıcaklık</span>
@@ -119,9 +119,9 @@ td.l{white-space:normal}
 
   <p class="note" id="upd"></p>
   <details class="note"><summary>Nasıl hesaplanıyor?</summary>
-  <p><b>Veri:</b> <a href="https://open-meteo.com">Open-Meteo</a> üzerinden 7 bağımsız model (ECMWF 9 km, DWD ICON, NOAA GFS, Météo-France, UK Met Office, Kanada GEM, Japonya JMA) ve ECMWF/GFS/ICON ensemble'ları (122 senaryo). API anahtarı gerekmez.</p>
+  <p><b>Veri:</b> <a href="https://open-meteo.com">Open-Meteo</a> üzerinden 7 bağımsız model (ECMWF 9 km, DWD ICON, NOAA GFS, Météo-France, UK Met Office, Kanada GEM, Japonya JMA), ECMWF/GFS/ICON ensemble'ları (122 senaryo) ve <a href="https://www.meteoblue.com">Meteoblue</a> (3 saatte bir GitHub Actions ile alınır; Meteoblue'da kar/yağmur ayrımı kendi kar oranıyla yapılır).</p>
   <p><b>Kar/yağmur:</b> Sıcaklık her noktanın gerçek rakımına göre düzeltilir. Rakımdaki sıcaklık 0,5 °C altıysa kar, 2,5 °C üstüyse yağmur, arası karla karışık sayılır; donma seviyesi veren modellerde o da hesaba katılır. 1 mm yağış sıcaklığa göre 0,8–1,3 cm kar. Grafikteki kar çubukları modellerin ortancası, tablodaki günlük toplamlar ensemble ortancasıdır.</p>
-  <p><b>Kar ihtimali:</b> 122 ensemble senaryosundan kaçının kar gösterdiği (yüklenemezse 7 modelin oylaması). %10–%90 aralığı senaryoların alt ve üst ucu.</p>
+  <p><b>Kar ihtimali:</b> 122 ensemble senaryosundan kaçının kar gösterdiği (yüklenemezse modellerin oylaması). %10–%90 aralığı senaryoların alt ve üst ucu.</p>
   <p><b>Yerde kar:</b> Son 7 günde yağan kar (en uçtaki model hariç modellerin ortalaması) biriktirilir; sıfır üstü her derece-saat için 0,17 cm erime, yağmur ve oturma kaybı düşülür. Ölçüm değil tahmindir; güneşli yamaçta daha az, gölgede ve rüzgâr birikintisinde daha fazla olur.</p>
   <p><b>Gidiş puanı (0–10):</b> Kar sürüşü için. Gündüz (08–17) yerdeki kar en çok 5, gündüz kar yağışı en çok 4 puan, ikisi birlikteyse +1. Düşürenler: tipi yapacak rüzgâr (50+ km/s), sulu kar/yağmur, sis (görüş 200 m altı), yolu kapatacak kadar ağır kar (25+ cm yağış ya da 60+ cm yerde kar), −15 °C altı soğuk.</p>
   <p>Bu bir tahmin aracıdır: yola çıkmadan Antalya Büyükşehir / Karayolları duyurularına bakın, mümkünse tek araçla gitmeyin. Acil durum: 112.</p></details>
@@ -143,7 +143,7 @@ const REGIONS=[
  {id:'sogutcuma',ad:'Söğüt Cuması',tam:'Söğüt Cuması Yaylası',ilce:'Kumluca',pts:[
   {ad:'Alt yol',lat:36.68,lon:30.36,el:1220},{ad:'Yayla',lat:36.69,lon:30.37,el:1400},{ad:'Üst sırt',lat:36.69,lon:30.38,el:1590}]}];
 const MODELS=[['ecmwf_ifs','ECMWF 9 km'],['icon_seamless','ICON (DWD)'],['gfs_seamless','GFS (NOAA)'],['meteofrance_seamless','Météo-France'],
- ['ukmo_seamless','UK Met Office'],['gem_seamless','GEM (Kanada)'],['jma_seamless','JMA (Japonya)']];
+ ['ukmo_seamless','UK Met Office'],['gem_seamless','GEM (Kanada)'],['jma_seamless','JMA (Japonya)'],['meteoblue','Meteoblue']];
 const VARS=['temperature_2m','precipitation','snowfall','freezing_level_height','snow_depth','wind_gusts_10m','visibility'];
 const ENS='ecmwf_ifs025,gfs025,icon_seamless';
 const API='https://api.open-meteo.com/v1/forecast',EAPI='https://ensemble-api.open-meteo.com/v1/ensemble';
@@ -172,9 +172,16 @@ function frac(T,FL,el){
   let f=T<=0.5?1:T>=2.5?0:(2.5-T)/2;
   if(FL!=null){if(FL<el-100)f=Math.max(f,0.9);else if(FL>el+600)f=Math.min(f,0.15)}
   return f}
+const ratio=T=>T<-5?1.3:T<-1?1.0:0.8;
 function snowCm(P,T,FL,el){
   const f=frac(T,FL,el);if(f==null||P==null)return null;
-  const r=T<-5?1.3:T<-1?1.0:0.8;return P*f*r}
+  return P*f*ratio(T)}
+// Meteoblue comes from data/meteoblue.json (filled by a GitHub Action); merge it as one more model
+function mergeMB(loc,pt,mb){
+  const m=mb&&mb.points[`${pt.lat},${pt.lon},${pt.el}`];if(!m)return;
+  const idx=new Map(m.time.map((t,i)=>[t,i])),h=loc.hourly;
+  const col=a=>h.time.map(t=>{const i=idx.get(t);return i==null||!a?null:a[i]});
+  h.temperature_2m_meteoblue=col(m.T);h.precipitation_meteoblue=col(m.P);h.snowfrac_meteoblue=col(m.sf)}
 
 // deterministic models -> hourly medians + estimated snow on the ground
 function process(loc,pt){
@@ -185,8 +192,9 @@ function process(loc,pt){
       const g=k=>{const a=h[k+'_'+m];return a?a[i]:null};
       const T=g('temperature_2m'),P=g('precipitation');
       if(T==null&&P==null){per.push(null);continue}
-      const FL=g('freezing_level_height'),s=snowCm(P,T,FL,pt.el);
-      per.push({T,P,FL,s,rain:P!=null&&s!=null?Math.max(0,P-P*frac(T,FL,pt.el)):null,sd:g('snow_depth'),gu:g('wind_gusts_10m'),vis:g('visibility'),ms:g('snowfall')});
+      const FL=g('freezing_level_height'),SF=g('snowfrac');
+      const fr=SF!=null?SF:frac(T,FL,pt.el),s=P!=null&&fr!=null?P*fr*ratio(T):null;
+      per.push({T,P,FL,s,rain:P!=null&&fr!=null?Math.max(0,P*(1-fr)):null,sd:g('snow_depth'),gu:g('wind_gusts_10m'),vis:g('visibility'),ms:g('snowfall')});
     }
     const v=per.filter(Boolean);if(!v.length)continue;
     const sn=v.map(x=>x.s).filter(x=>x!=null);
@@ -282,7 +290,7 @@ function renderNav(){
   $('regs').innerHTML=REGIONS.map(r=>`<button data-id="${r.id}" aria-pressed="${r.id===reg}">${esc(r.ad)}</button>`).join('');
   $('pts').innerHTML=rg(reg).pts.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===pi}">${esc(p.ad)} · ${p.el} m</button>`).join('');
   const r=rg(reg);$('h1').textContent=r.tam+' kar durumu';
-  $('sub').textContent=`${r.ilce} merkezi değil, yaylanın kendisi: her nokta kendi rakımında, 7 model ve 122 senaryoyla hesaplanır.`;
+  $('sub').textContent=`${r.ilce} merkezi değil, yaylanın kendisi: her nokta kendi rakımında, 8 model ve 122 senaryoyla hesaplanır.`;
   document.title=r.ad+' kar durumu'}
 
 function render(){
@@ -320,7 +328,7 @@ function render(){
   const tot=MODELS.map((_,mi)=>{let s=0,ms=0,ok=false;for(const x of fut){const p=x.per[mi];if(p){ok=true;s+=p.s||0;ms+=p.ms||0}}return ok?[s,ms]:null});
   const es=memSums(pd,fut);
   $('mods').innerHTML='<thead><tr><th>Model</th><th>Bu uygulama (rakıma göre)</th><th>Modelin kendi verisi</th></tr></thead><tbody>'+
-    MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+
+    MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${MODELS[i][0]==='meteoblue'?'–':tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+
     `<tr><td><b>Ensemble</b> <span class="rng">${es?es.length+' senaryo':'yükleniyor…'}</span></td><td>${es?`<b>${f0(med(es))} cm</b> <span class="rng">(${f0(qt(es,.1))}–${f0(qt(es,.9))})</span>`:'–'}</td><td>–</td></tr></tbody>`;
 }
 
@@ -406,14 +414,17 @@ async function load(){
   $('rf').disabled=true;$('rf').textContent='Yükleniyor…';$('err').style.display='none';
   const all=REGIONS.flatMap(r=>r.pts),cen=REGIONS.map(r=>r.pts[1]);
   try{
-    const [det,ens]=await Promise.allSettled([
-      getJ(API+q(all,'&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m[0])+'&forecast_days=7&past_days=7')),
-      getJ(ensQ(cen))]);
+    const [det,ens,mbr]=await Promise.allSettled([
+      getJ(API+q(all,'&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m[0]).filter(m=>m!=='meteoblue')+'&forecast_days=7&past_days=7')),
+      getJ(ensQ(cen)),
+      fetch('data/meteoblue.json',{cache:'no-store'}).then(r=>r.ok?r.json():null)]);
     if(det.status!=='fulfilled')throw det.reason;
-    const D={};let k=0;for(const R of REGIONS)D[R.id]=R.pts.map(p=>process(det.value[k++],p));
+    let mb=mbr.status==='fulfilled'?mbr.value:null;
+    if(mb&&!(Date.now()-Date.parse(mb.updated)<24*3600e3))mb=null;
+    const D={};let k=0;for(const R of REGIONS)D[R.id]=R.pts.map(p=>{const l=det.value[k++];mergeMB(l,p,mb);return process(l,p)});
     if(ens.status==='fulfilled')REGIONS.forEach((R,i)=>addEns(D[R.id][1],ens.value[i],R.pts[1]));
     DATA=D;ensBusy=new Set();render();
-    $('upd').textContent='Son güncelleme: '+new Date().toLocaleString('tr-TR')+'. Her 30 dakikada kendiliğinden yenilenir.'+(ens.status==='fulfilled'?'':' Ensemble alınamadı; ihtimaller 7 modelden hesaplandı.');
+    $('upd').textContent='Son güncelleme: '+new Date().toLocaleString('tr-TR')+'. Her 30 dakikada kendiliğinden yenilenir.'+(ens.status==='fulfilled'?'':' Ensemble alınamadı; ihtimaller modellerden hesaplandı.')+(mb?' Meteoblue verisi: '+new Date(mb.updated).toLocaleString('tr-TR')+'.':' Meteoblue verisi şu an yok.');
   }catch(e){$('err').style.display='block';$('err').textContent='Tahmin alınamadı ('+e.message+'). İnternet bağlantısını kontrol edip Yenile\'ye basın.';
     if(!DATA)$('big').textContent='Veri yok'}
   $('rf').disabled=false;$('rf').textContent='Yenile'}

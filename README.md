@@ -2,7 +2,7 @@
 
 Antalya yaylaları için rakıma göre düzeltilmiş kar tahmini ve **kar sürüşü için günlük gidiş puanı** (offroad).
 
-- 7 model: ECMWF 9 km, ICON, GFS, Météo-France, UK Met Office, GEM, JMA
+- 8 model: ECMWF 9 km, ICON, GFS, Météo-France, UK Met Office, GEM, JMA (Open-Meteo) + Meteoblue
 - 122 senaryoluk ensemble (ECMWF, GFS, ICON) ile gerçek kar ihtimali ve %10–%90 aralığı
 - Son 7 günün yağışından yerdeki kar tahmini (birikim + erime)
 - Gidiş puanı (0–10): yerde kar + gündüz kar yağışı artırır; tipi, sulu kar, sis, yolu kapatacak kar düşürür
@@ -20,6 +20,6 @@ Bölgeler (her biri alçak / orta / yüksek 3 noktada):
 
 Bölge eklemek için `index.html` içindeki `REGIONS` listesine yeni bir kayıt eklemek yeterli. Her bölgeye doğrudan link: `#saklikent`, `#ucoluk` vb.
 
-Veri: [Open-Meteo](https://open-meteo.com) — ücretsiz, API anahtarı gerekmez.
+Veri: [Open-Meteo](https://open-meteo.com) (anahtarsız, tarayıcıdan) ve [Meteoblue](https://www.meteoblue.com) (`.github/workflows/meteoblue.yml` 3 saatte bir `scripts/meteoblue.py` ile `data/meteoblue.json` dosyasına yazar; anahtar `MB_KEY` secret'ında durur, repoda yoktur).
 
 Canlı: https://07kagan07.github.io/Antalya-kar-durum/
