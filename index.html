@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Feslikan Kar Durumu</title>
-<meta name="description" content="Feslikan Yaylası (Konyaaltı, Antalya) için rakıma göre düzeltilmiş, çok modelli saatlik kar yağışı tahmini ve offroad yol durumu.">
+<title>Antalya Kar Durumu</title>
+<meta name="description" content="Antalya yaylaları (Feslikan, Saklıkent, Yarbaşçandır, Hisarçandır, Üçoluk, Söğüt Cuması) için rakıma göre düzeltilmiş, çok modelli saatlik kar yağışı tahmini ve offroad yol durumu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,12 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:80
 h2{font-size:22px;margin:0 0 14px;font-weight:800}
 .sub{color:#b9cfc4;margin:0 0 18px;max-width:70ch}
 .pts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.pts button,.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #6d9483;background:transparent;color:#eef5f1;cursor:pointer}
+.regs{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:4px;scrollbar-width:thin}
+.regs button{flex:none}
+.regs button[aria-pressed=true]{background:#e8590c;border-color:#e8590c;color:#fff}
+.ov td a{color:inherit;font-weight:600}
+.ov tr.on td{background:light-dark(#eef5f1,#1b2f27)}
+.pts button,.regs button,.btn{font:600 15px Archivo,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #6d9483;background:transparent;color:#eef5f1;cursor:pointer}
 .pts button[aria-pressed=true]{background:#eef5f1;color:var(--pine);border-color:#eef5f1}
 button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:end}
@@ -71,18 +76,22 @@ td.l{white-space:normal}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Feslikan Yaylası kar durumu</h1>
-  <p class="sub">Konyaaltı merkezi değil, platonun kendisi: her nokta kendi rakımında hesaplanır, 4 hava modeli karşılaştırılır.</p>
+  <div class="regs" id="regs" role="group" aria-label="Bölge"></div>
+  <h1 id="h1">Antalya yaylaları kar durumu</h1>
+  <p class="sub" id="sub">İlçe merkezi değil, yaylanın kendisi: her nokta kendi rakımında hesaplanır, 4 hava modeli karşılaştırılır.</p>
   <div class="pts" id="pts" role="group" aria-label="Ölçüm noktası"></div>
   <div class="hero">
     <div class="ans"><div class="big" id="big">Yükleniyor…</div><p id="ansp"></p><span class="road" id="road" hidden></span></div>
-    <div class="prof"><svg id="prof" aria-label="Plato kesiti ve kar çizgisi"></svg></div>
+    <div class="prof"><svg id="prof" aria-label="Bölge kesiti ve kar çizgisi"></svg></div>
   </div>
 </div></header>
 
 <main class="band"><div class="wrap">
   <div id="err"></div>
   <div class="stats" id="stats"></div>
+
+  <h2>Tüm bölgeler (orta nokta)</h2>
+  <div><table class="stack ov" id="ov"></table></div>
 
   <div class="top"><h2>Saatlik tahmin, 7 gün</h2><button class="btn" id="rf">Yenile</button></div>
   <div class="fig" id="fig"><svg id="ch"></svg><div class="tip" id="tip"></div></div>
@@ -107,23 +116,36 @@ td.l{white-space:normal}
 
 <script>
 {
-const PTS=[
- {id:'giris',ad:'Yol girişi',lat:36.839,lon:30.424,el:1610},
- {id:'merkez',ad:'Yayla merkezi',lat:36.8307,lon:30.4076,el:1870},
- {id:'zirve',ad:'Üst yamaçlar',lat:36.823,lon:30.392,el:2200}];
+const REGIONS=[
+ {id:'feslikan',ad:'Feslikan',tam:'Feslikan Yaylası',ilce:'Konyaaltı',pts:[
+  {ad:'Yol girişi',lat:36.839,lon:30.424,el:1610},{ad:'Yayla merkezi',lat:36.8307,lon:30.4076,el:1870},{ad:'Üst yamaçlar',lat:36.823,lon:30.392,el:2200}]},
+ {id:'saklikent',ad:'Saklıkent',tam:'Saklıkent Kayak Merkezi',ilce:'Konyaaltı',pts:[
+  {ad:'Yol (alt)',lat:36.8526,lon:30.3455,el:1630},{ad:'Kayak merkezi',lat:36.8426,lon:30.3355,el:1860},{ad:'Pist üstü',lat:36.8226,lon:30.3355,el:2440}]},
+ {id:'yarbascandir',ad:'Yarbaşçandır',tam:'Yarbaşçandır',ilce:'Konyaaltı',pts:[
+  {ad:'Köy',lat:36.7548,lon:30.4139,el:900},{ad:'Yamaç',lat:36.7648,lon:30.4039,el:1300},{ad:'Üst yayla',lat:36.7748,lon:30.4039,el:1790}]},
+ {id:'hisarcandir',ad:'Hisarçandır',tam:'Hisarçandır',ilce:'Konyaaltı',pts:[
+  {ad:'Köy',lat:36.7706,lon:30.4682,el:890},{ad:'Yamaç',lat:36.7606,lon:30.4682,el:1220},{ad:'Üst sırt',lat:36.7506,lon:30.4882,el:1430}]},
+ {id:'ucoluk',ad:'Üçoluk',tam:'Üçoluk Yaylası',ilce:'Konyaaltı',pts:[
+  {ad:'Köy',lat:36.691,lon:30.4345,el:1250},{ad:'Yayla',lat:36.691,lon:30.4445,el:1520},{ad:'Üst sırt',lat:36.701,lon:30.4545,el:1570}]},
+ {id:'sogutcuma',ad:'Söğüt Cuması',tam:'Söğüt Cuması Yaylası',ilce:'Kumluca',pts:[
+  {ad:'Alt yol',lat:36.68,lon:30.36,el:1220},{ad:'Yayla',lat:36.69,lon:30.37,el:1400},{ad:'Üst sırt',lat:36.69,lon:30.38,el:1590}]}];
 const MODELS=[['ecmwf_ifs025','ECMWF'],['icon_seamless','ICON (DWD)'],['gfs_seamless','GFS (NOAA)'],['meteofrance_seamless','Météo-France']];
 const VARS=['temperature_2m','precipitation','snowfall','freezing_level_height','snow_depth','wind_gusts_10m'];
 const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const GUNU=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-let sel='merkez';try{sel=localStorage.getItem('fesl-pt')||sel}catch(e){}
-if(!PTS.find(p=>p.id===sel))sel='merkez';
+const rg=id=>REGIONS.find(r=>r.id===id);
+let reg='feslikan',pi=1;
+try{reg=localStorage.getItem('akd-reg')||reg;pi=+(localStorage.getItem('akd-pt')??1)}catch(e){}
+{const h=location.hash.slice(1);if(rg(h))reg=h}
+if(!rg(reg))reg='feslikan';if(!(pi>=0&&pi<3))pi=1;
 let DATA=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const med=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
-const f1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('tr-TR');
-const f0=v=>v==null?'–':Math.round(v).toLocaleString('tr-TR');
+const f1=v=>v==null?'–':(Math.round(v*10)/10+0).toLocaleString('tr-TR');
+const f0=v=>v==null?'–':(Math.round(v)+0).toLocaleString('tr-TR');
 const hh=d=>String(d.getHours()).padStart(2,'0')+':00';
+const PT=()=>rg(reg).pts[pi];
 
 function frac(T,FL,el){
   if(T==null)return null;
@@ -162,7 +184,7 @@ function days(hours){
     const perM=MODELS.map((_,mi)=>{let s=0,ok=false;for(const x of hs){const p=x.per[mi];if(p&&p.s!=null){s+=p.s;ok=true}}return ok?s:null}).filter(v=>v!=null);
     const Ts=hs.map(x=>x.T).filter(v=>v!=null);
     let ice=false;
-    hs.forEach((x,i)=>{if(x.T!=null&&x.T<=0){const prev=hours.slice(Math.max(0,hours.indexOf(x)-12),hours.indexOf(x));if(prev.some(p=>(p.rain||0)>0.3)||(x.sd||0)>0.01)ice=true}});
+    for(const x of hs){if(x.T!=null&&x.T<=0){const k=hours.indexOf(x),prev=hours.slice(Math.max(0,k-12),k);if(prev.some(p=>(p.rain||0)>0.3)||(x.sd||0)>0.01){ice=true;break}}}
     const snow=med(perM)||0,prob=perM.length?perM.filter(v=>v>=1).length/perM.length:0;
     const depth=hs[hs.length-1].sd,dcm=depth!=null?depth*100:null;
     const gust=Math.max(...hs.map(x=>x.gu||0));
@@ -185,31 +207,41 @@ function nextSnow(hours){
 
 function dayName(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);
   const k=Math.round((x-t)/864e5);return k===0?'Bugün':k===1?'Yarın':GUNU[d.getDay()]}
+const curH=hours=>hours.find(x=>+x.t>=Date.now()-3600e3)||hours[0];
+
+function renderNav(){
+  $('regs').innerHTML=REGIONS.map(r=>`<button data-id="${r.id}" aria-pressed="${r.id===reg}">${esc(r.ad)}</button>`).join('');
+  $('pts').innerHTML=rg(reg).pts.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===pi}">${esc(p.ad)} · ${p.el} m</button>`).join('');
+  const r=rg(reg);$('h1').textContent=r.tam+' kar durumu';
+  $('sub').textContent=`${r.ilce} merkezi değil, yaylanın kendisi: her nokta kendi rakımında hesaplanır, 4 hava modeli karşılaştırılır.`;
+  document.title=r.ad+' kar durumu'}
 
 function render(){
-  if(!DATA)return;
-  const pt=PTS.find(p=>p.id===sel),hours=DATA[sel],D=days(hours);
-  // hero
+  renderNav();if(!DATA)return;
+  const pt=PT(),hours=DATA[reg][pi],D=days(hours);
   const ns=nextSnow(hours);
   if(ns.none){$('big').textContent='7 gün içinde kar beklenmiyor';
     $('ansp').textContent=`${pt.ad} (${pt.el} m). En yüksek saatlik kar ihtimali %${Math.round(ns.maxp*100)}.`}
   else{$('big').textContent=ns.now?`Şu an kar yağıyor, ~${f0(Math.max(1,ns.tot))} cm`:`${dayName(ns.a)} ${hh(ns.a)}'de kar, ~${f0(Math.max(1,ns.tot))} cm`;
     $('ansp').textContent=`${pt.ad} (${pt.el} m): ${dayName(ns.a)} ${hh(ns.a)} – ${dayName(ns.b)===dayName(ns.a)?'':dayName(ns.b)+' '}${hh(ns.b)} arası. Modellerin %${Math.round(ns.p*100)}'i kar gösteriyor.`}
   const r=D[0].road;$('road').hidden=false;$('road').className='road '+r[1];$('road').textContent='Bugün yol: '+r[0];
-  // stats
-  const cur=hours.find(x=>+x.t>=Date.now()-3600e3)||hours[0];
+  const cur=curH(hours);
   const d3=D.slice(0,3).reduce((s,d)=>s+d.snow,0);
   $('stats').innerHTML=[[f1(cur.T)+' °C','Şu an sıcaklık'],[cur.FL!=null?f0(cur.FL)+' m':'–','Donma seviyesi'],[f0(d3)+' cm','3 günlük kar'],[cur.sd!=null?f0(cur.sd*100)+' cm':'–','Yerdeki kar (model)']]
     .map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+  // overview
+  $('ov').innerHTML='<thead><tr><th>Bölge</th><th>Rakım</th><th>Şimdi</th><th>Sıradaki kar</th><th>3 gün</th><th>Bugün yol</th></tr></thead><tbody>'+
+    REGIONS.map(R=>{const hs=DATA[R.id][1],c=curH(hs),n=nextSnow(hs),dd=days(hs),s3=dd.slice(0,3).reduce((s,d)=>s+d.snow,0);
+      return `<tr class="${R.id===reg?'on':''}"><td><a href="#${R.id}">${esc(R.ad)}</a></td><td>${R.pts[1].el} m</td><td>${f1(c.T)} °C</td>
+      <td>${n.none?'7 günde yok':esc((n.now?'Şu an':dayName(n.a)+' '+hh(n.a))+', ~'+f0(Math.max(1,n.tot))+' cm')}</td>
+      <td><b>${f0(s3)} cm</b></td><td><span class="pill ${dd[0].road[1]}">${esc(dd[0].road[0])}</span></td></tr>`}).join('')+'</tbody>';
   drawProf(cur);draw();
-  // days
   $('days').innerHTML='<thead><tr><th>Gün</th><th>Kar</th><th>İhtimal</th><th>Kar saatleri</th><th>Sıcaklık</th><th>Rüzgâr</th><th>Yerde kar</th><th>Yol</th></tr></thead><tbody>'+
     D.map(d=>`<tr><td>${esc(dayName(d.d))} <span style="color:var(--mut)">${d.d.getDate()}.${d.d.getMonth()+1}</span></td>
     <td><b>${f0(d.snow)} cm</b>${d.smax>=1&&Math.round(d.smax)>Math.round(d.snow)?` <span style="color:var(--mut)">(en çok ${f0(d.smax)})</span>`:''}</td>
     <td>%${Math.round(d.prob*100)}<span class="pbar"><i style="width:${Math.round(d.prob*100)}%"></i></span></td>
     <td>${esc(d.win||'–')}</td><td>${f0(d.tmin)} / ${f0(d.tmax)} °C</td><td>${f0(d.gust)} km/s</td>
     <td>${d.dcm!=null?f0(d.dcm)+' cm':'–'}</td><td><span class="pill ${d.road[1]}">${esc(d.road[0])}</span></td></tr>`).join('')+'</tbody>';
-  // models
   const tot=MODELS.map((_,mi)=>{let s=0,ms=0,ok=false;for(const x of hours){const p=x.per[mi];if(p){ok=true;s+=p.s||0;ms+=p.ms||0}}return ok?[s,ms]:null});
   $('mods').innerHTML='<thead><tr><th>Model</th><th>Bu uygulama (rakım düzeltmeli)</th><th>Modelin kendi kar verisi</th></tr></thead><tbody>'+
     MODELS.map(([,ad],i)=>`<tr><td>${esc(ad)}</td><td>${tot[i]?f0(tot[i][0])+' cm':'veri yok'}</td><td>${tot[i]?f0(tot[i][1])+' cm':'veri yok'}</td></tr>`).join('')+'</tbody>';
@@ -217,14 +249,14 @@ function render(){
 
 function drawProf(cur){
   const s=$('prof'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const lo=1300,hi=2400,y=e=>H-28-(e-lo)/(hi-lo)*(H-44);
-  // stylised cross-section through the three points
-  const prof=[[0,1350],[.12,1500],[.22,1610],[.35,1700],[.48,1860],[.58,1880],[.66,1990],[.78,2200],[.86,2338],[.93,2150],[1,1950]];
+  const pts=rg(reg).pts,els=pts.map(p=>p.el),mn=Math.min(...els),mx=Math.max(...els);
+  const lo=mn-350,hi=mx+250,y=e=>H-28-(e-lo)/(hi-lo)*(H-44);
+  const pos=[.2,.52,.8],sp=mx-mn;
+  const prof=[[0,mn-250],[.1,mn-120],[pos[0],els[0]],[.36,(els[0]+els[1])/2+sp*.08],[pos[1],els[1]],[.66,(els[1]+els[2])/2+sp*.05],[pos[2],els[2]],[.9,mx+120],[1,mx-80]];
   const P=prof.map(([a,e])=>[a*W,y(e)]);
   const path='M0,'+H+' '+P.map(p=>'L'+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+` L${W},${H} Z`;
-  const snowLine=cur.FL!=null?cur.FL-300:(cur.T!=null?PTS.find(p=>p.id===sel).el+(cur.T-0.5)/0.0065:null);
+  const snowLine=cur.FL!=null?cur.FL-300:(cur.T!=null?PT().el+(cur.T-0.5)/0.0065:null);
   const sy=snowLine!=null?Math.max(0,Math.min(H,y(snowLine))):H;
-  const mk=[[.22,'giris'],[.52,'merkez'],[.78,'zirve']];
   let flakes='';for(let i=0;i<14;i++)flakes+=`<circle class="flake" style="animation-delay:${(i*0.43)%6}s" cx="${(i*73%100)/100*W}" cy="${(i*37%40)}" r="2" fill="#fff" opacity=".7"/>`;
   s.innerHTML=`<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d6b57"/><stop offset="1" stop-color="#173126"/></linearGradient>
   <clipPath id="cp"><path d="${path}"/></clipPath></defs>
@@ -232,15 +264,15 @@ function drawProf(cur){
   <path d="${path}" fill="url(#mg)"/>
   <rect x="0" y="0" width="${W}" height="${sy}" fill="#f4f8fb" clip-path="url(#cp)" opacity=".95"/>
   ${snowLine!=null&&snowLine<hi?`<line x1="0" x2="${W}" y1="${sy}" y2="${sy}" stroke="#9cc8ff" stroke-dasharray="5 5"/>
-  <text x="6" y="${Math.max(14,sy-6)}" fill="#cfe5ff" font-size="13">Kar çizgisi ≈ ${f0(snowLine)} m</text>`:`<text x="6" y="16" fill="#cfe5ff" font-size="13">Kar çizgisi ${snowLine!=null?'≈ '+f0(snowLine)+' m (platonun üstünde)':''}</text>`}
-  ${mk.map(([a,id])=>{const p=PTS.find(q=>q.id===id),cx=a*W,cy=y(p.el),on=id===sel;
+  <text x="6" y="${Math.max(14,Math.min(H-34,sy-6))}" fill="#cfe5ff" font-size="13">Kar çizgisi ≈ ${f0(snowLine)} m</text>`:`<text x="6" y="16" fill="#cfe5ff" font-size="13">Kar çizgisi ${snowLine!=null?'≈ '+f0(snowLine)+' m (bölgenin üstünde)':''}</text>`}
+  ${pts.map((p,i)=>{const cx=pos[i]*W,cy=y(p.el),on=i===pi;
     return `<circle cx="${cx}" cy="${cy}" r="${on?8:5}" fill="${on?'#e8590c':'#fff'}" stroke="#14211c" stroke-width="2"/>
     <text x="${cx}" y="${H-8}" text-anchor="middle" fill="#eef5f1" font-size="${W<420?11:13}" font-weight="${on?800:400}">${esc(W<420?p.el+' m':p.ad+' · '+p.el+' m')}</text>`}).join('')}`;
 }
 
 function draw(){
   if(!DATA)return;const s=$('ch'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
-  const hours=DATA[sel],n=hours.length,narrow=W<520;
+  const hours=DATA[reg][pi],n=hours.length,narrow=W<520;
   const L=narrow?30:40,R=narrow?30:40,T=26,B=28,pw=W-L-R;
   const topH=(H-T-B)*0.58,tTop=T+topH+16,tH=H-B-tTop;
   const smax=Math.max(2,...hours.map(x=>x.smax||0),...hours.map(x=>x.rain||0));
@@ -248,12 +280,9 @@ function draw(){
   const x=i=>L+i/n*pw,bw=Math.max(1,pw/n-0.5);
   const ys=v=>T+topH-v/smax*topH,yt=v=>tTop+tH-(v-tmin)/(tmax-tmin)*tH;
   let g='';
-  // day separators
   hours.forEach((h,i)=>{if(h.t.getHours()===0||i===0){g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T-18}" y2="${H-B}" stroke="var(--line)"/>
     <text x="${x(i)+4}" y="${T-6}" font-size="12" fill="var(--mut)">${esc(narrow?GUN[h.t.getDay()]:GUN[h.t.getDay()]+' '+h.t.getDate())}</text>`}});
-  // probability strip
   hours.forEach((h,i)=>{if(h.prob>0)g+=`<rect x="${x(i)}" y="${T+topH+3}" width="${bw+0.5}" height="6" fill="var(--ice)" opacity="${(h.prob*0.85).toFixed(2)}"/>`});
-  // bars
   hours.forEach((h,i)=>{
     if((h.rain||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.rain)}" width="${bw}" height="${T+topH-ys(h.rain)}" fill="#9aa9a2" opacity=".7"/>`;
     if((h.smax||0)>0.05)g+=`<rect x="${x(i)}" y="${ys(h.smax)}" width="${bw}" height="${T+topH-ys(h.smax)}" fill="var(--ice)" opacity=".25"/>`;
@@ -261,11 +290,9 @@ function draw(){
   g+=`<line x1="${L}" x2="${W-R}" y1="${T+topH}" y2="${T+topH}" stroke="var(--mut)"/>
   <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="11" fill="var(--mut)">${f1(smax)}</text><text x="${L-4}" y="${T+topH}" text-anchor="end" font-size="11" fill="var(--mut)">0</text>
   <text x="${L+4}" y="${T+10}" font-size="12" fill="var(--mut)">${narrow?'cm / mm':'cm kar / mm yağmur, saatlik'}</text>`;
-  // temperature
   if(tmin<0&&tmax>0)g+=`<line x1="${L}" x2="${W-R}" y1="${yt(0)}" y2="${yt(0)}" stroke="var(--ice)" stroke-dasharray="4 4"/><text x="${W-R+4}" y="${yt(0)+4}" font-size="11" fill="var(--ice)">0°</text>`;
   g+=`<text x="${W-R+4}" y="${tTop+8}" font-size="11" fill="var(--mut)">${tmax}°</text><text x="${W-R+4}" y="${tTop+tH}" font-size="11" fill="var(--mut)">${tmin}°</text>`;
   g+=`<path d="${hours.map((h,i)=>h.T==null?'':(i?'L':'M')+(x(i)+bw/2).toFixed(1)+','+yt(h.T).toFixed(1)).join(' ')}" fill="none" stroke="var(--warn)" stroke-width="2"/>`;
-  // now
   const ni=hours.findIndex(h=>+h.t>Date.now());if(ni>0)g+=`<line x1="${x(ni)}" x2="${x(ni)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${x(ni)+3}" y="${H-B+16}" font-size="11" fill="var(--ink)">şimdi</text>`;
   g+=`<line id="cur" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity="0"/>`;
   s.innerHTML=g;
@@ -277,27 +304,30 @@ function draw(){
   s.onpointerleave=()=>{$('tip').style.display='none';const c=$('cur');if(c)c.setAttribute('opacity','0')};
 }
 
-function renderPts(){
-  $('pts').innerHTML=PTS.map(p=>`<button data-id="${p.id}" aria-pressed="${p.id===sel}">${esc(p.ad)} · ${p.el} m</button>`).join('')}
-$('pts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.id;try{localStorage.setItem('fesl-pt',sel)}catch(_){}renderPts();render()});
+function save(){try{localStorage.setItem('akd-reg',reg);localStorage.setItem('akd-pt',pi)}catch(_){}}
+function setReg(id){if(!rg(id)||id===reg)return;reg=id;pi=1;save();if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);render()}
+$('regs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setReg(b.dataset.id)});
+$('pts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pi=+b.dataset.i;save();render()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(rg(h)){setReg(h);scrollTo({top:0,behavior:'smooth'})}});
 
 async function load(){
   $('rf').disabled=true;$('rf').textContent='Yükleniyor…';$('err').style.display='none';
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+PTS.map(p=>p.lat)+'&longitude='+PTS.map(p=>p.lon)+'&elevation='+PTS.map(p=>p.el)+
+  const all=REGIONS.flatMap(r=>r.pts);
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+all.map(p=>p.lat)+'&longitude='+all.map(p=>p.lon)+'&elevation='+all.map(p=>p.el)+
     '&hourly='+VARS.join(',')+'&models='+MODELS.map(m=>m[0])+'&forecast_days=7&timezone=Europe%2FIstanbul';
   try{
     const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const arr=Array.isArray(j)?j:[j];
-    DATA={};PTS.forEach((p,i)=>DATA[p.id]=process(arr[i],p));
-    render();
+    const D={};let k=0;for(const R of REGIONS)D[R.id]=R.pts.map(p=>process(arr[k++],p));
+    DATA=D;render();
     $('upd').textContent='Son güncelleme: '+new Date().toLocaleString('tr-TR')+'. Her 30 dakikada kendiliğinden yenilenir.';
   }catch(e){$('err').style.display='block';$('err').textContent='Tahmin alınamadı ('+e.message+'). İnternet bağlantısını kontrol edip Yenile\'ye basın.';
     if(!DATA)$('big').textContent='Veri yok'}
   $('rf').disabled=false;$('rf').textContent='Yenile'}
 $('rf').addEventListener('click',load);
-const ro=new ResizeObserver(()=>{if(DATA){draw();const h=DATA[sel];drawProf(h.find(x=>+x.t>=Date.now()-3600e3)||h[0])}});
+const ro=new ResizeObserver(()=>{if(DATA){draw();drawProf(curH(DATA[reg][pi]))}});
 ro.observe($('fig'));ro.observe($('prof'));
-renderPts();load();setInterval(load,30*60e3);
+render();load();setInterval(load,30*60e3);
 }
 </script>
 </body>
