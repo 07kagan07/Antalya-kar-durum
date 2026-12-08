@@ -12,6 +12,7 @@ Bölgeler (her biri alçak / orta / yüksek 3 noktada):
 | Bölge | İlçe | Noktalar |
 |---|---|---|
 | Feslikan Yaylası | Konyaaltı | 1610 / 1870 / 2200 m |
+| Karçukur Yaylası | Konyaaltı | 1860 / 2000 / 2270 m |
 | Saklıkent Kayak Merkezi | Konyaaltı | 1630 / 1860 / 2440 m |
 | Yarbaşçandır | Konyaaltı | 900 / 1300 / 1790 m |
 | Hisarçandır | Konyaaltı | 890 / 1220 / 1430 m |
