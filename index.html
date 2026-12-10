@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Antalya Kar Durumu</title>
-<meta name="description" content="Antalya yaylaları (Feslikan, Saklıkent, Yarbaşçandır, Hisarçandır, Üçoluk, Söğüt Cuması) için rakıma göre düzeltilmiş, çok modelli saatlik kar yağışı tahmini ve offroad yol durumu.">
+<meta name="description" content="Antalya yaylaları (Feslikan, Karçukur, Saklıkent, Yarbaşçandır, Hisarçandır, Üçoluk, Söğüt Cuması) ve Isparta Keçiborlu/Gülköy için rakıma göre düzeltilmiş, çok modelli saatlik kar yağışı tahmini ve offroad yol durumu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -177,7 +177,11 @@ const REGIONS=[
  {id:'ucoluk',ad:'Üçoluk',tam:'Üçoluk Yaylası',ilce:'Konyaaltı',pts:[
   {ad:'Köy',lat:36.691,lon:30.4345,el:1250},{ad:'Yayla',lat:36.691,lon:30.4445,el:1520},{ad:'Üst sırt',lat:36.701,lon:30.4545,el:1570}]},
  {id:'sogutcuma',ad:'Söğüt Cuması',tam:'Söğüt Cuması Yaylası',ilce:'Kumluca',pts:[
-  {ad:'Alt yol',lat:36.68,lon:30.36,el:1220},{ad:'Yayla',lat:36.69,lon:30.37,el:1400},{ad:'Üst sırt',lat:36.69,lon:30.38,el:1590}]}];
+  {ad:'Alt yol',lat:36.68,lon:30.36,el:1220},{ad:'Yayla',lat:36.69,lon:30.37,el:1400},{ad:'Üst sırt',lat:36.69,lon:30.38,el:1590}]},
+ {id:'keciborlu',ad:'Keçiborlu',tam:'Keçiborlu (Isparta)',ilce:'Keçiborlu',pts:[
+  {ad:'Ova',lat:37.9249,lon:30.3104,el:960},{ad:'İlçe merkezi',lat:37.9449,lon:30.3004,el:1000},{ad:'Batı tepeleri',lat:37.9449,lon:30.2804,el:1300}]},
+ {id:'gulkoy',ad:'Gülköy',tam:'Gülköy (Keçiborlu, Isparta)',ilce:'Keçiborlu',pts:[
+  {ad:'Alt yol',lat:37.9123,lon:30.1945,el:1320},{ad:'Köy',lat:37.9023,lon:30.1745,el:1450},{ad:'Güney sırtı',lat:37.8823,lon:30.1645,el:1665}]}];
 const MODELS=[['ecmwf_ifs','ECMWF 9 km'],['icon_seamless','ICON (DWD)'],['gfs_seamless','GFS (NOAA)'],['meteofrance_seamless','Météo-France'],
  ['ukmo_seamless','UK Met Office'],['gem_seamless','GEM (Kanada)'],['jma_seamless','JMA (Japonya)'],['meteoblue','Meteoblue']];
 const VARS=['temperature_2m','precipitation','snowfall','freezing_level_height','snow_depth','wind_gusts_10m','visibility'];

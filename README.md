@@ -1,6 +1,6 @@
 # Antalya kar durumu
 
-Antalya yaylaları için rakıma göre düzeltilmiş kar tahmini ve **kar sürüşü için günlük gidiş puanı** (offroad).
+Antalya yaylaları ve Isparta (Keçiborlu, Gülköy) için rakıma göre düzeltilmiş kar tahmini ve **kar sürüşü için günlük gidiş puanı** (offroad).
 
 - 8 model: ECMWF 9 km, ICON, GFS, Météo-France, UK Met Office, GEM, JMA (Open-Meteo) + Meteoblue
 - 122 senaryoluk ensemble (ECMWF, GFS, ICON) ile gerçek kar ihtimali ve %10–%90 aralığı
@@ -18,6 +18,8 @@ Bölgeler (her biri alçak / orta / yüksek 3 noktada):
 | Hisarçandır | Konyaaltı | 890 / 1220 / 1430 m |
 | Üçoluk Yaylası | Konyaaltı | 1250 / 1520 / 1570 m |
 | Söğüt Cuması Yaylası | Kumluca | 1220 / 1400 / 1590 m |
+| Keçiborlu (Isparta) | Keçiborlu | 960 / 1000 / 1300 m |
+| Gülköy (Isparta) | Keçiborlu | 1320 / 1450 / 1665 m |
 
 Bölge eklemek için `index.html` içindeki `REGIONS` listesine yeni bir kayıt eklemek yeterli. Her bölgeye doğrudan link: `#saklikent`, `#ucoluk` vb.
 
